@@ -1,0 +1,112 @@
++*In[1]:*+
+[source, ipython3]
+----
+# Import necessary libraries
+import pandas as pd
+import numpy as np
+
+# --------------------------
+# 1. Load the dataset
+# --------------------------
+# For demonstration, we'll create a sample dataset
+data = {
+    'Name': ['Alice', 'Bob', 'Charlie', 'Alice', 'Eve', None],
+    'Age': [25, 30, np.nan, 25, 29, 32],
+    'Salary': [50000, 54000, 58000, 50000, None, 61000],
+    'Department': ['HR', 'Finance', 'Finance', 'HR', 'IT', 'IT']
+}
+
+df = pd.DataFrame(data)
+print("Original Dataset:")
+print(df)
+
+# --------------------------
+# 2. Check for missing values
+# --------------------------
+print("\nMissing Values Before Cleaning:")
+print(df.isnull().sum())
+
+# Handle missing values:
+# - Fill missing Name with 'Unknown'
+df['Name'].fillna('Unknown', inplace=True)
+
+# - Fill missing Age with median
+df['Age'].fillna(df['Age'].median(), inplace=True)
+
+# - Fill missing Salary with mean
+df['Salary'].fillna(df['Salary'].mean(), inplace=True)
+
+# --------------------------
+# 3. Remove duplicates
+# --------------------------
+df.drop_duplicates(inplace=True)
+
+# --------------------------
+# 4. Standardize column names
+# --------------------------
+df.columns = [col.strip().lower() for col in df.columns]
+
+# --------------------------
+# 5. Detect and handle outliers (using IQR for Salary)
+# --------------------------
+Q1 = df['salary'].quantile(0.25)
+Q3 = df['salary'].quantile(0.75)
+IQR = Q3 - Q1
+
+lower_bound = Q1 - 1.5 * IQR
+upper_bound = Q3 + 1.5 * IQR
+
+# Cap the outliers instead of removing
+df['salary'] = np.where(df['salary'] > upper_bound, upper_bound,
+                         np.where(df['salary'] < lower_bound, lower_bound, df['salary']))
+
+# --------------------------
+# 6. Final cleaned dataset
+# --------------------------
+print("\nCleaned Dataset:")
+print(df)
+
+# --------------------------
+# 7. Save the cleaned dataset
+# --------------------------
+df.to_csv("cleaned_dataset.csv", index=False)
+print("\nCleaned dataset saved as 'cleaned_dataset.csv'")
+
+----
+
+
++*Out[1]:*+
+----
+Original Dataset:
+      Name   Age   Salary Department
+0    Alice  25.0  50000.0         HR
+1      Bob  30.0  54000.0    Finance
+2  Charlie   NaN  58000.0    Finance
+3    Alice  25.0  50000.0         HR
+4      Eve  29.0      NaN         IT
+5     None  32.0  61000.0         IT
+
+Missing Values Before Cleaning:
+Name          1
+Age           1
+Salary        1
+Department    0
+dtype: int64
+
+Cleaned Dataset:
+      name   age   salary department
+0    Alice  25.0  50000.0         HR
+1      Bob  30.0  54000.0    Finance
+2  Charlie  29.0  58000.0    Finance
+4      Eve  29.0  54600.0         IT
+5  Unknown  32.0  61000.0         IT
+
+Cleaned dataset saved as 'cleaned_dataset.csv'
+----
+
+
++*In[ ]:*+
+[source, ipython3]
+----
+
+----
